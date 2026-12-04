@@ -11,8 +11,8 @@
 #   ATAC_vs_RNA_summary.csv              correlations and concordance for all scenarios
 #
 # Install once if needed:
-#   install.packages(c("ggplot2", "ggrepel"))
-#   BiocManager::install(c("org.Hs.eg.db", "AnnotationDbi"))   # only to map Ensembl -> symbol
+   install.packages(c("ggplot2", "ggrepel"))
+   BiocManager::install(c("org.Hs.eg.db", "AnnotationDbi"))   # only to map Ensembl -> symbol
 
 suppressPackageStartupMessages(library(ggplot2))
 has_repel <- requireNamespace("ggrepel", quietly = TRUE)
@@ -24,7 +24,7 @@ outdir    <- "results/ATACseq/RNA_correlation"
 
 # RNA table columns (check with names(read.csv(rna_file)) if unsure)
 #   (skips the org.Hs.eg.db lookup)
-rna_lfc_col      <- "log2FoldChange"
+rna_lfc_col      <- "log2FC_shrunk"
 rna_padj_col     <- "padj"             # NULL if the table has no adjusted p-value
 rna_basemean_col <- "baseMean"         # NULL if the table has no mean expression
 flip_rna         <- FALSE            # TRUE if your RNA table is WT vs KO (ATAC here is KO vs WT)

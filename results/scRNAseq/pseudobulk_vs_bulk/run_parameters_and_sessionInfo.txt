@@ -129,6 +129,9 @@ $day_colors
 $n_label_collagen
 [1] 8
 
+$lfc_axis_limit
+[1] 4
+
 $de_status_colors
 [1] "#1F77B4" "#E3B505" "#1f6f1f" "black"  
 

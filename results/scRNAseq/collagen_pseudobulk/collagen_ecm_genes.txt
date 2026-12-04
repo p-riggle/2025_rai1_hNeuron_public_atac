@@ -1,0 +1,108 @@
+# Template collagen/ECM gene list for the pseudobulk analysis
+# Save this as: results/scRNAseq/collagen_ecm_genes.txt
+# Format: one gene symbol per line
+# Source: GO term "collagen-containing extracellular matrix" (GO:0062023) + bulk analysis "green" cluster
+
+# Collagen alpha chains
+COL1A1
+COL1A2
+COL3A1
+COL4A1
+COL4A2
+COL5A1
+COL5A2
+COL6A1
+COL6A2
+COL6A3
+COL7A1
+COL8A1
+COL8A2
+COL11A1
+COL12A1
+COL13A1
+COL14A1
+COL15A1
+COL16A1
+COL17A1
+COL18A1
+COL19A1
+COL24A1
+COL25A1
+COL27A1
+COL28A1
+
+# Laminin subunits (component of collagen-containing ECM)
+LAMA1
+LAMA2
+LAMA3
+LAMA4
+LAMA5
+LAMB1
+LAMB2
+LAMB3
+LAMC1
+LAMC2
+LAMC3
+
+# NIDOGEN (nidogens/entactins - ECM proteins)
+NID1
+NID2
+
+# PERLECAN (basement membrane ECM)
+HSPG2
+
+# FIBRONECTIN
+FN1
+
+# TENASCIN
+TNC
+TNR
+TNW
+TNX
+
+# DECORIN and proteoglycans
+DCN
+LUM
+FMOD
+PRELP
+KERATCAN
+OASIS
+
+# Additional ECM proteins commonly upregulated with collagen
+BGN
+COMP
+THBS1
+THBS2
+THBS3
+THBS4
+SPARC
+SPARCL1
+POSTN
+VCAN
+VERSICAN
+
+# Matrix metalloproteinases (coordinate with collagen)
+MMP2
+MMP9
+MMP14
+
+# Lysyl oxidase (collagen crosslinking)
+LOX
+LOXL1
+LOXL2
+LOXL3
+LOXL4
+
+# Hydroxylation / proline modifications
+P3H1
+P4HA1
+P4HA2
+PLOD1
+PLOD2
+PLOD3
+
+# TIMPs (regulate collagen remodeling)
+TIMP1
+TIMP2
+TIMP3
+TIMP4

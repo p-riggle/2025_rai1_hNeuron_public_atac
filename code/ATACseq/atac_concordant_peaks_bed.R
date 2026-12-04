@@ -24,7 +24,7 @@ for (nm in list(list(m, c("peak", "cat", "atac_lfc"), "merged table"),
   if (length(miss)) stop(nm[[3]], " is missing: ", paste(miss, collapse = ", "), call. = FALSE)
 }
 
-conc <- m[m$cat == "Concordant", ]
+conc <- m[m$cat == "Concordant up" | m$cat == "Concordant down", ]
 up_ids   <- unique(conc$peak[conc$atac_lfc > 0])   # a peak shared by two genes is kept once
 down_ids <- unique(conc$peak[conc$atac_lfc < 0])
 
