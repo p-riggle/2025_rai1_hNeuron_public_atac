@@ -1,0 +1,6 @@
+Peaks tested: 141131
+PCA variance explained (all peaks, PC1-PC4, %): 92.2 / 4.4 / 3.4 / 0
+Size factors: WT1=1.039, WT2=1.028, KO1=0.967, KO2=0.978
+Median log2FC (should be ~0 if no global shift): -0.0061
+Significant padj<0.05: 46869
+Strict padj<0.05 & |shrunk log2FC|>1: 11075 (more open in KO: 3877 | less open in KO: 7198 )
