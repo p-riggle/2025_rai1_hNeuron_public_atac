@@ -13,8 +13,13 @@
 
 suppressPackageStartupMessages({
   library(DESeq2); library(limma); library(dplyr); library(tibble); library(tidyr)
-  library(ggplot2); library(clusterProfiler); library(org.Mm.eg.db)
+  library(ggplot2)
 })
+
+#only uncomment if running GO
+#suppressPackageStartupMessages({
+#   library(clusterProfiler); library(org.Mm.eg.db)
+#})
 
 ## ---- settings ---------------------------------------------------------------------------------
 root <- "data/mouse_vs_human" # move required data from 2025_rai1_hNeuron greatlakes to the root 
@@ -26,10 +31,10 @@ cfg <- list(
   train_dataset = "kasper_phf14",   # WT time course used to DEFINE modules
   test_dataset  = "kasper_rai1",    # KO/WT clones, only used in script 2
   min_count     = 10, min_samples = 3,   # expression filter (counts >= min_count in >= min_samples samples)
-  tol           = 0.25,  # largest allowed dip between consecutive time points (VST ~ log2 units)
+  tol           = 0,  # largest allowed dip between consecutive time points (VST ~ log2 units)
   min_rise      = 1,     # required total change first -> last day (1 = 2-fold)
   fdr           = 0.05,  # limma linear-trend FDR
-  run_go        = TRUE
+  run_go        = FALSE
 )
 dir.create(cfg$outdir, recursive = TRUE, showWarnings = FALSE)
 strip_ver <- function(x) sub("\\.\\d+$", "", x)

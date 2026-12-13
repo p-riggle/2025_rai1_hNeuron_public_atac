@@ -1,0 +1,14 @@
+-------------------------------------------------------------------------------
+The following dependent module(s) are not currently loaded: R/4.6.0 (required by: Rtidyverse/4.6.0), gcc/15.1.0 (required by: Rtidyverse/4.6.0)
+-------------------------------------------------------------------------------
+
+The following have been reloaded with a version change:
+  1) R/4.6.0 => R/4.4.3     2) gcc/15.1.0 => gcc/13.2.0
+
+Skipping install of 'BRGenomics' from a github remote, the SHA1 (dbab7113) has not changed since last install.
+  Use `force = TRUE` to force installation
+Error: package or namespace load failed for ‘BRGenomics’ in dyn.load(file, DLLpath = DLLpath, ...):
+ unable to load shared object '/sw/pkgs/arc/stacks/gcc/15.1.0/Rtidyverse/4.6.0/2026-05-19/Rcpp/libs/Rcpp.so':
+  /sw/pkgs/arc/gcc/13.2.0/lib64/libstdc++.so.6: version `CXXABI_1.3.15' not found (required by /sw/pkgs/arc/stacks/gcc/15.1.0/Rtidyverse/4.6.0/2026-05-19/Rcpp/libs/Rcpp.so)
+Execution halted
+[2026-12-11T13:41:18.205] error: Timeout waiting for /sys/fs/cgroup/system.slice/slurmstepd.scope/job_841783/step_batch/slurm/cgroup.events to become empty.

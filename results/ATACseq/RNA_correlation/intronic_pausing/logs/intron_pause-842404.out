@@ -1,0 +1,8 @@
+                     group     n median_delta   wilcox_p  n_up n_down
+                    <char> <int>        <num>      <num> <int>  <int>
+1:   Discordant: more open   103   -0.1982283 0.44792359     0      0
+2: Discordant: more closed    68   -0.3207083 0.00936361     0      1
+   fisher_p_up fisher_p_down
+         <num>         <num>
+1:           1    1.00000000
+2:           1    0.09696923

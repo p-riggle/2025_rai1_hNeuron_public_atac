@@ -12,12 +12,12 @@ suppressPackageStartupMessages({
 })
 
 args    <- commandArgs(trailingOnly = TRUE)
-f_count <- ifelse(length(args) >= 1, args[1], "gene_expected_count.tsv")
+f_count <- ifelse(length(args) >= 1, args[1], "data/mouse_vs_human/gene_expected_count.tsv")
 f_annot <- ifelse(length(args) >= 2, args[2], NA)
-outdir  <- ifelse(length(args) >= 3, args[3], "pca_out")
+outdir  <- ifelse(length(args) >= 3, args[3], "results/mouse_vs_human/invitro/3_rai1_acceleration")
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
-N_TOP <- 2000   # most variable genes used for PCA
+N_TOP <- 500   # most variable genes used for PCA
 set.seed(1)
 
 ## ---- 1. Load counts and build sample metadata from the column names -------------
