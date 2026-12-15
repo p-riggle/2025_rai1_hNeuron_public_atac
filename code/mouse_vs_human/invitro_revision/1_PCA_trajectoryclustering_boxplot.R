@@ -47,7 +47,7 @@ MIN_SAMPLES <- 3
 
 # ---- WT trajectory (step 2) ----
 USE_BATCH_CORRECTED <- TRUE   # TRUE = batch-corrected VST for steps 2-4, FALSE = uncorrected VST
-TRAJECTORY_DATASETS <- c("kasper_wt", "hubbard")  # WT samples from these datasets define PC1
+TRAJECTORY_DATASETS <- c("kasper_wt", "kasper_rai1", "hubbard")  # WT samples from these datasets define PC1
 N_PC1_GENES <- 300            # top genes by |PC1 loading|
 K_CLUSTERS  <- 2              # k-means clusters
 
