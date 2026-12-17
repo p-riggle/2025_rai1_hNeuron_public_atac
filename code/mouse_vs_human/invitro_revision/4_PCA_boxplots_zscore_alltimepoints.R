@@ -15,7 +15,7 @@
 # in CONFIG to switch either step back to VST values.
 # =====================================================================================
 # BiocManager::install("biomaRt")
-#BiocManager::install(c("clusterProfiler", "org.Mm.eg.db"))
+BiocManager::install(c("clusterProfiler", "org.Mm.eg.db"))
 
 suppressPackageStartupMessages({
   library(DESeq2); library(limma); library(ggplot2)
@@ -67,16 +67,16 @@ DATASET_BG  <- c(kasper_wt = "#fad492", kasper_rai1 = "#b3e7aa", hubbard = "#a8c
 GENO_SHAPE  <- c(WT = 1, KO = 4)      # WT = open circle (O), KO = X
 BG_SIZE <- 7; FG_SIZE <- 3.6
 
-# ---- GO config (new; edit here) ----
-# GO_ONTOLOGY      <- "CC"    # cellular component
-# GO_PADJ_CUTOFF   <- 0.05    # BH-adjusted p-value cutoff for terms
-# GO_TOP_TERMS     <- 5       # max terms shown per cluster (ranked by p.adjust)
-# GO_N_GENES_SHOWN <- 4       # genes listed under each GO term in the figure
-# GO_MIN_GS        <- 10      # min / max GO term size
-# GO_MAX_GS        <- 500
-# GO_SIMPLIFY      <- FALSE   # TRUE = collapse redundant GO terms (clusterProfiler::simplify)
+# ---- GO config ----
+GO_ONTOLOGY      <- "CC"    # cellular component
+GO_PADJ_CUTOFF   <- 0.05    # BH-adjusted p-value cutoff for terms
+GO_TOP_TERMS     <- 5       # max terms shown per cluster (ranked by p.adjust)
+GO_N_GENES_SHOWN <- 4       # genes listed under each GO term in the figure
+GO_MIN_GS        <- 10      # min / max GO term size
+GO_MAX_GS        <- 500
+GO_SIMPLIFY      <- FALSE   # TRUE = collapse redundant GO terms (clusterProfiler::simplify)
 
-# ---- TPM-based z-scoring (new; edit here) ----
+# ---- TPM-based z-scoring  ----
 # Expression matrix used to z-score the Kasper Rai1 samples for the KO vs WT boxplots.
 # "tpm" = TPM spreadsheet (F_TPM); "vst" = the (batch-corrected / uncorrected) VST values as before.
 F_TPM                   <- "data/mouse_vs_human/gene_TPM.tsv"  # tab-separated: gene_id column (versioned Ensembl IDs OK) + one column per sample
@@ -363,14 +363,27 @@ ko_wt_other_wt_table <- function(gene_df, src) {
 
 ko_wt_plot <- function(tab, title, src, tab_other = NULL) {
   # statistics: Rai1 KO vs WT clones only (unchanged by the extra WT timepoints)
-  stats <- tab %>%
-    pivot_wider(names_from = genotype, values_from = z) %>%
-    filter(!is.na(KO), !is.na(WT)) %>%
-    group_by(cluster, day) %>%
-    summarise(n_genes = n(), median_KO_minus_WT = median(KO - WT),
-              p_wilcox_paired = suppressWarnings(wilcox.test(KO, WT, paired = TRUE)$p.value),
-              .groups = "drop") %>%
-    mutate(label = sprintf("p = %.2g", p_wilcox_paired))
+  # Statistics: Rai1 KO vs WT clones only
+# BH correction performed separately within each cluster
+
+stats <- tab %>%
+  pivot_wider(names_from = genotype, values_from = z) %>%
+  filter(!is.na(KO), !is.na(WT)) %>%
+  group_by(cluster, day) %>%
+  summarise(
+    n_genes = n(),
+    median_KO_minus_WT = median(KO - WT),
+    p_wilcox_paired = suppressWarnings(
+      wilcox.test(KO, WT, paired = TRUE)$p.value
+    ),
+    .groups = "drop"
+  ) %>%
+  group_by(cluster) %>%
+  mutate(
+    p_adj = p.adjust(p_wilcox_paired, method = "BH"),
+    label = sprintf("FDR = %.2g", p_adj)
+  ) %>%
+  ungroup()
 
   plot_tab <- tab %>% mutate(plot_group = ifelse(genotype == "KO", "Rai1 KO", "Rai1 WT")) %>%
     select(gene_id, cluster, day, z, plot_group)
@@ -492,63 +505,63 @@ write.csv(res4$stats, file.path(OUTDIR, "rai1_ko_vs_wt_human_cluster_orthologs_s
 ## =====================================================================================
 # Needs: BiocManager::install(c("clusterProfiler", "org.Mm.eg.db"))
 
-# strip_ver <- function(x) sub("\\..*$", "", x)
-# go_universe <- unique(strip_ver(rownames(expr)))                 # all genes passing the expression filter
-# pc1_abs <- setNames(abs(pca_wt$pca$rotation[, "PC1"]), strip_ver(rownames(pca_wt$pca$rotation)))
+strip_ver <- function(x) sub("\\..*$", "", x)
+go_universe <- unique(strip_ver(rownames(expr)))                 # all genes passing the expression filter
+pc1_abs <- setNames(abs(pca_wt$pca$rotation[, "PC1"]), strip_ver(rownames(pca_wt$pca$rotation)))
 
-# go_list <- lapply(levels(clusters_df$cluster), function(cl) {
-#   g   <- unique(strip_ver(clusters_df$gene_id[clusters_df$cluster == cl]))
-#   ego <- enrichGO(gene = g, universe = go_universe, OrgDb = org.Mm.eg.db, keyType = "ENSEMBL",
-#                   ont = GO_ONTOLOGY, pAdjustMethod = "BH", pvalueCutoff = GO_PADJ_CUTOFF,
-#                   qvalueCutoff = 1, minGSSize = GO_MIN_GS, maxGSSize = GO_MAX_GS)
-#   if (is.null(ego) || nrow(as.data.frame(ego)) == 0) return(NULL)
-#   if (GO_SIMPLIFY) ego <- simplify(ego)
-#   res <- as.data.frame(ego)
-#   res$cluster <- cl
-#   res
-# })
-# go_res <- bind_rows(go_list)
+go_list <- lapply(levels(clusters_df$cluster), function(cl) {
+  g   <- unique(strip_ver(clusters_df$gene_id[clusters_df$cluster == cl]))
+  ego <- enrichGO(gene = g, universe = go_universe, OrgDb = org.Mm.eg.db, keyType = "ENSEMBL",
+                  ont = GO_ONTOLOGY, pAdjustMethod = "BH", pvalueCutoff = GO_PADJ_CUTOFF,
+                  qvalueCutoff = 1, minGSSize = GO_MIN_GS, maxGSSize = GO_MAX_GS)
+  if (is.null(ego) || nrow(as.data.frame(ego)) == 0) return(NULL)
+  if (GO_SIMPLIFY) ego <- simplify(ego)
+  res <- as.data.frame(ego)
+  res$cluster <- cl
+  res
+})
+go_res <- bind_rows(go_list)
 
-# if (nrow(go_res) == 0) {
-#   message("No significant GO ", GO_ONTOLOGY, " terms for any cluster.")
-# } else {
-#   # first N genes per term: the term's cluster genes ranked by |PC1 loading| in the WT PCA
-#   all_ids <- unique(unlist(strsplit(go_res$geneID, "/")))
-#   sym     <- suppressMessages(mapIds(org.Mm.eg.db, keys = all_ids, column = "SYMBOL",
-#                                      keytype = "ENSEMBL", multiVals = "first"))
-#   sym[is.na(sym)] <- names(sym)[is.na(sym)]
-#   first_genes <- function(geneID) {
-#     ids <- strsplit(geneID, "/")[[1]]
-#     ids <- ids[order(-pc1_abs[ids])]
-#     paste(sym[head(ids, GO_N_GENES_SHOWN)], collapse = ", ")
-#   }
+if (nrow(go_res) == 0) {
+  message("No significant GO ", GO_ONTOLOGY, " terms for any cluster.")
+} else {
+  # first N genes per term: the term's cluster genes ranked by |PC1 loading| in the WT PCA
+  all_ids <- unique(unlist(strsplit(go_res$geneID, "/")))
+  sym     <- suppressMessages(mapIds(org.Mm.eg.db, keys = all_ids, column = "SYMBOL",
+                                     keytype = "ENSEMBL", multiVals = "first"))
+  sym[is.na(sym)] <- names(sym)[is.na(sym)]
+  first_genes <- function(geneID) {
+    ids <- strsplit(geneID, "/")[[1]]
+    ids <- ids[order(-pc1_abs[ids])]
+    paste(sym[head(ids, GO_N_GENES_SHOWN)], collapse = ", ")
+  }
 
-#   go_plot_df <- go_res %>%
-#     mutate(cluster = factor(cluster, levels = levels(clusters_df$cluster)),
-#            GeneRatioNum = sapply(strsplit(GeneRatio, "/"), function(v) as.numeric(v[1]) / as.numeric(v[2])),
-#            genes_shown = sapply(geneID, first_genes),
-#            label = paste0(Description, "\n(", genes_shown, ")"),
-#            key = paste(cluster, ID)) %>%
-#     group_by(cluster) %>% slice_min(p.adjust, n = GO_TOP_TERMS, with_ties = FALSE) %>% ungroup() %>%
-#     arrange(cluster, GeneRatioNum) %>%
-#     mutate(key = factor(key, levels = key))
+  go_plot_df <- go_res %>%
+    mutate(cluster = factor(cluster, levels = levels(clusters_df$cluster)),
+           GeneRatioNum = sapply(strsplit(GeneRatio, "/"), function(v) as.numeric(v[1]) / as.numeric(v[2])),
+           genes_shown = sapply(geneID, first_genes),
+           label = paste0(Description, "\n(", genes_shown, ")"),
+           key = paste(cluster, ID)) %>%
+    group_by(cluster) %>% slice_min(p.adjust, n = GO_TOP_TERMS, with_ties = FALSE) %>% ungroup() %>%
+    arrange(cluster, GeneRatioNum) %>%
+    mutate(key = factor(key, levels = key))
 
-#   write.csv(go_res %>% mutate(genes_shown = sapply(geneID, first_genes)),
-#             file.path(OUTDIR, sprintf("go_%s_trajectory_clusters.csv", GO_ONTOLOGY)), row.names = FALSE)
+  write.csv(go_res %>% mutate(genes_shown = sapply(geneID, first_genes)),
+            file.path(OUTDIR, sprintf("go_%s_trajectory_clusters.csv", GO_ONTOLOGY)), row.names = FALSE)
 
-#   p_go <- ggplot(go_plot_df, aes(GeneRatioNum, key, size = Count, colour = p.adjust)) +
-#     geom_point() +
-#     facet_grid(cluster ~ ., scales = "free_y", space = "free_y") +
-#     scale_y_discrete(labels = setNames(go_plot_df$label, as.character(go_plot_df$key))) +
-#     scale_colour_gradient(low = "firebrick", high = "dodgerblue3", name = "p.adjust") +
-#     scale_size_continuous(name = "Gene count") +
-#     labs(x = "Gene ratio", y = NULL,
-#          title = sprintf("GO %s enrichment of WT PC1-trajectory genes", GO_ONTOLOGY),
-#          caption = sprintf("Genes shown: first %d per term, ranked by |PC1 loading|", GO_N_GENES_SHOWN)) +
-#     theme_bw(base_size = 11) +
-#     theme(axis.text.y = element_text(size = 8, lineheight = 0.9))
-#   ggsave(file.path(OUTDIR, sprintf("go_%s_trajectory_clusters_dotplot.pdf", GO_ONTOLOGY)),
-#          p_go, width = 9, height = max(4, 0.55 * nrow(go_plot_df) + 2))
-# }
+  p_go <- ggplot(go_plot_df, aes(GeneRatioNum, key, size = Count, colour = p.adjust)) +
+    geom_point() +
+    facet_grid(cluster ~ ., scales = "free_y", space = "free_y") +
+    scale_y_discrete(labels = setNames(go_plot_df$label, as.character(go_plot_df$key))) +
+    scale_colour_gradient(low = "firebrick", high = "dodgerblue3", name = "p.adjust") +
+    scale_size_continuous(name = "Gene count") +
+    labs(x = "Gene ratio", y = NULL,
+         title = sprintf("GO %s enrichment of WT PC1-trajectory genes", GO_ONTOLOGY),
+         caption = sprintf("Genes shown: first %d per term, ranked by |PC1 loading|", GO_N_GENES_SHOWN)) +
+    theme_bw(base_size = 11) +
+    theme(axis.text.y = element_text(size = 8, lineheight = 0.9))
+  ggsave(file.path(OUTDIR, sprintf("go_%s_trajectory_clusters_dotplot.pdf", GO_ONTOLOGY)),
+         p_go, width = 9, height = max(4, 0.55 * nrow(go_plot_df) + 2))
+}
 
 sessionInfo()

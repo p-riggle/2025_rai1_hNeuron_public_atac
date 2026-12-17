@@ -58,7 +58,7 @@ CONFIG <- list(
   wt_col         = "WT_ctx",                # FPKM columns
   ko_col         = "KO_ctx",
   clusters_to_test = NULL,                  # NULL = all clusters, or e.g. c(1, 2)
-  pseudocount    = 1,                       # log2(FPKM + pseudocount)
+  pseudocount    = 0,                       # log2(FPKM + pseudocount)
   min_fpkm_any   = 0,                       # keep genes with max(WT, KO) > this
   drop_nonfinite = TRUE,                    # drop genes with NA/Inf/non-numeric/negative values (reported)
   # what is PLOTTED: "log2_fpkm" or "zscore_pooled". The test always uses
@@ -198,11 +198,17 @@ stopifnot(!anyDuplicated(huang$gene_id))
 # and SD non-finite, which silently empties every boxplot.)
 huang$WT <- suppressWarnings(as.numeric(as.character(huang$WT)))
 huang$KO <- suppressWarnings(as.numeric(as.character(huang$KO)))
+huang$WT <- suppressWarnings(as.numeric(as.character(huang$WT)))
+huang$KO <- suppressWarnings(as.numeric(as.character(huang$KO)))
+# also flag genes whose log2(x + pseudocount) would be -Inf (i.e. zeros when
+# pseudocount = 0); with a pseudocount > 0 this adds nothing new
 bad <- !is.finite(huang$WT) | !is.finite(huang$KO) |
-       (!is.na(huang$WT) & huang$WT < 0) | (!is.na(huang$KO) & huang$KO < 0)
+       (!is.na(huang$WT) & huang$WT < 0) | (!is.na(huang$KO) & huang$KO < 0) |
+       (!is.na(huang$WT) & (huang$WT + CONFIG$pseudocount) <= 0) |
+       (!is.na(huang$KO) & (huang$KO + CONFIG$pseudocount) <= 0)
 if (any(bad)) {
-  message(sum(bad), " Huang gene(s) have non-numeric, NA, Inf or negative ",
-          "WT/KO values:")
+  message(sum(bad), " Huang gene(s) have non-numeric, NA, NaN, Inf, negative ",
+          "or (with this pseudocount) un-loggable zero WT/KO values:")
   print(head(huang[bad, ], 10))
   if (CONFIG$drop_nonfinite) {
     message("Dropping them (CONFIG$drop_nonfinite = TRUE).")
