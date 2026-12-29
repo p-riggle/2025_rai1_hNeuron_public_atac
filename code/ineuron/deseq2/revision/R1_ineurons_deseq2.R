@@ -294,7 +294,7 @@ pca_plot <- ggplot(
 print(pca_plot)
 
 ggsave(
-  "results/ineuron/deseq2/revision/pca_genotype_time.pdf",
+  "results/ineuron/revision/deseq2_factorial/pca_genotype_time.pdf",
   plot = pca_plot,
   width = 7,
   height = 5,
@@ -359,7 +359,7 @@ interaction_table$entrezid <- mapIds(
 
 write.table(
   interaction_table,
-  file = "results/ineuron/deseq2/revision/interaction_results.txt",
+  file = "results/ineuron/revision/deseq2_factorial/interaction_results.txt",
   sep = "\t",
   quote = FALSE,
   row.names = FALSE
@@ -510,7 +510,7 @@ for (nm in names(restable_list)) {
   write.table(
     restable,
     file = paste0(
-      "results/ineuron/deseq2/revision/",
+      "results/ineuron/revision/deseq2_factorial/",
       nm,
       ".txt"
     ),
@@ -531,7 +531,7 @@ for (nm in names(restable_list)) {
 
 saveWorkbook(
   wb,
-  "results/ineuron/deseq2/revision/DEG_results_genotype_time.xlsx",
+  "results/ineuron/revision/deseq2_factorial/DEG_results_genotype_time.xlsx",
   overwrite = TRUE
 )
 
@@ -676,7 +676,7 @@ bar_plot <- ggplot(
 print(bar_plot)
 
 ggsave(
-  "results/ineuron/deseq2/revision/DEG_counts_barplot.pdf",
+  "results/ineuron/revision/deseq2_factorial/DEG_counts_barplot.pdf",
   plot = bar_plot,
   width = 7,
   height = 4.5,

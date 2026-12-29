@@ -103,7 +103,7 @@ BLACKLIST_BED <- NULL
 OUT_DIR   <- "results/ATACseq/RNA_correlation/intronic_pausing_all_genes"
 # Reuses the reads already extracted by the discordant-only script. Delete the
 # cache if BAMs, GTF, biotypes, intron trimming, MAPQ or strandedness change.
-CACHE_DIR <- "results/ATACseq/RNA_correlation/intronic_pausing/cache"
+CACHE_DIR <- "results/ATACseq/RNA_correlation/intronic_pausing_all_genes/cache"
 
 ## ---- Labels -------------------------------------------------------------
 CONTROL_LABEL   <- "WT"
@@ -122,10 +122,10 @@ LIBRARY_STRANDEDNESS <- "reverse"
 MIN_MAPQ             <- 255
 
 ## ---- Genes / introns ----------------------------------------------------
-GENE_BIOTYPES       <- "protein_coding"
+GENE_BIOTYPES       <- c("protein_coding", "lncRNA")
 INTRON_END_TRIM_BP  <- 25
 MIN_INTRON_PIECE_BP <- 100
-MIN_TOTAL_INTRON_BP <- 2000
+MIN_TOTAL_INTRON_BP <- 700
 
 ## ---- iPI windows (intron space) -----------------------------------------
 PROX_WINDOW_BP <- 1000
@@ -134,8 +134,8 @@ BODY_END_BP    <- 30000
 PSEUDOCOUNT    <- 0.5
 
 ## ---- Filters ------------------------------------------------------------
-MIN_PROX_COUNT_TOTAL <- 10
-MIN_BODY_COUNT_TOTAL <- 10
+MIN_PROX_COUNT_TOTAL <- 5
+MIN_BODY_COUNT_TOTAL <- 5
 PADJ_CUTOFF          <- 0.1
 
 ## ---- Peak -> gene -------------------------------------------------------
@@ -146,7 +146,7 @@ PEAK_GENE_COLUMN <- NULL    # NULL = nearest TSS, or "gene_id" / "gene_name" if 
 ABS_BIN_BP    <- 500
 ABS_MAX_BP    <- 30000
 REL_NBINS     <- 60
-MIN_READS_REL <- 10
+MIN_READS_REL <- 5
 GENES_TO_PLOT <- c("BDNF", "RAI1", "ZNF726", "RELN")
 N_AUTO_GENES_PER_GROUP <- 3
 TRACK_BIN_BP        <- 250
@@ -154,7 +154,7 @@ MIN_BIN_INTRON_FRAC <- 0.4
 
 ## ---- Compute ------------------------------------------------------------
 N_CORES     <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", "4"))
-REUSE_CACHE <- TRUE
+REUSE_CACHE <- FALSE
 
 ## ---- Colours ------------------------------------------------------------
 COND_COLS  <- setNames(c("#4D4D4D", "#C0392B"), c(CONTROL_LABEL, TREATMENT_LABEL))
