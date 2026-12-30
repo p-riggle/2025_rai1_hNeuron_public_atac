@@ -24,7 +24,7 @@ outdir    <- "results/ATACseq/RNA_correlation"
 
 # RNA table columns (check with names(read.csv(rna_file)) if unsure)
 #   (skips the org.Hs.eg.db lookup)
-rna_lfc_col      <- "log2FC_shrunk"
+rna_lfc_col      <- "log2FoldChange"
 rna_padj_col     <- "padj"             # NULL if the table has no adjusted p-value
 rna_basemean_col <- "baseMean"         # NULL if the table has no mean expression
 flip_rna         <- FALSE            # TRUE if your RNA table is WT vs KO (ATAC here is KO vs WT)
